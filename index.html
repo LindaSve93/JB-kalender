@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Julebrus-kalenderen</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Playfair+Display:ital,wght@0,800;1,800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Snøfall over alt -->
+  <canvas id="sno" aria-hidden="true"></canvas>
+
+  <!-- Passordskjerm -->
+  <div class="port" id="port">
+    <form class="port-kort" id="port-skjema" autocomplete="off">
+      <div class="port-sloyfe" aria-hidden="true">🎀</div>
+      <h1 class="port-tittel">Julebrus&shy;kalenderen</h1>
+      <p class="port-tekst">Her slipper bare ekte julebrus-entusiaster inn.<br>Hva er passordet?</p>
+      <label class="skjult" for="passord">Passord</label>
+      <input id="passord" type="password" class="felt" placeholder="Passord" autocomplete="current-password" required>
+      <button type="submit" class="knapp knapp-rod">Åpne kalenderen 🎄</button>
+      <p class="port-feil" id="port-feil" role="alert"></p>
+    </form>
+  </div>
+
+  <!-- Selve kalenderen -->
+  <div class="app" id="app" hidden>
+    <header class="topp">
+      <div class="topp-tittel">
+        <h1>Julebrus-kalenderen</h1>
+        <p class="undertittel"><span id="aar"></span> · 24 luker · 24 julebruser · 6 terningkast</p>
+      </div>
+      <div class="topp-handlinger">
+        <span class="statistikk" id="statistikk"></span>
+        <button class="knapp knapp-gull" id="knapp-toppliste" type="button">🏆 Toppliste</button>
+        <button class="knapp-ikon" id="knapp-sno" type="button" aria-pressed="true" title="Snø av/på" aria-label="Snø av/på">❄️</button>
+      </div>
+    </header>
+
+    <main class="brett-omraade">
+      <div class="brett">
+        <div class="lys" id="lys" aria-hidden="true"></div>
+        <div class="brett-innside" id="brett-innside">
+          <div class="scene" aria-hidden="true"></div>
+          <div class="luker" id="luker"></div>
+        </div>
+      </div>
+    </main>
+
+    <p class="demo-merke" id="demo-merke" hidden>Demo-modus: ratinger lagres bare i denne nettleseren</p>
+  </div>
+
+  <!-- Modal (brus / toppliste) -->
+  <div class="modal" id="modal" hidden></div>
+
+  <!-- Melding nederst -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Feiringseffekt -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Liggende skjerm -->
+  <div class="snu" id="snu">
+    <div>
+      <div class="snu-ikon" aria-hidden="true">📱↻</div>
+      <p>Julekalenderen er laget for liggende skjerm.<br>Snu skjermen for best julestemning!</p>
+      <button class="knapp knapp-gull" type="button" id="knapp-snu">Vis likevel</button>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/bruser.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

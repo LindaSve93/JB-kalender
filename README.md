@@ -1,0 +1,92 @@
+# 🎄 Julebrus-kalenderen
+
+En julekalender for GitHub Pages med én julebrus bak hver luke. Hver brus kan rates med terningkast (1–6) på
+**smak, lukt, farge, sprudle, etikett og julestemning**, til sammen 6–36 poeng.
+
+- Passord for å komme inn: `jblover`
+- Én luke åpner per dag fra 1. desember. Tidligere luker forblir åpne.
+- Alle kan rate, men må skrive navnet sitt. Hvert navn kan gi én rating per brus, og kan oppdatere den.
+- Hver brus viser snitt per kategori og alle enkeltratinger. Topplisten rangerer alle brusene.
+
+Siden er ren HTML, CSS og JavaScript uten byggesteg.
+
+## 1. Sett opp databasen (Supabase)
+
+Uten database kjører siden i **demo-modus**: ratinger lagres bare i nettleseren til den enkelte.
+
+1. Lag en gratis konto på [supabase.com](https://supabase.com) og opprett et nytt prosjekt.
+2. Gå til **SQL Editor → New query**, lim inn hele innholdet i [`supabase/oppsett.sql`](supabase/oppsett.sql) og trykk **Run**.
+3. Gå til **Project Settings → API** (eller **Connect**) og kopier:
+   - **Project URL**
+   - **anon public** key (eller **publishable** key)
+4. Lim dem inn i [`js/config.js`](js/config.js):
+
+   ```js
+   supabaseUrl: "https://dittprosjekt.supabase.co",
+   supabaseKey: "eyJ...",
+   ```
+
+Nøkkelen er laget for å ligge åpent i nettsider. Tilgangsreglene i SQL-filen gjør at besøkende kan lese, legge inn og
+oppdatere ratinger, men ikke slette dem. Du kan se og slette ratinger selv i Supabase under **Table Editor → ratings**.
+
+## 2. Legg inn brusene
+
+1. Legg bildene i mappen `bilder/` og gi dem lukenummeret som navn: `1.jpg`, `2.jpg` … `24.jpg`.
+   `.jpg`, `.jpeg`, `.png` og `.webp` fungerer. Stående eller kvadratiske bilder på ca. 800 px fungerer best.
+2. Fyll inn navn og bryggeri i [`js/bruser.js`](js/bruser.js). La `bilde` stå som `null`, så hentes bildet automatisk:
+
+   ```js
+   1: { navn: "Julebrus", bryggeri: "Hansa", bilde: null },
+   ```
+
+Luker uten bilde viser en plassholder-flaske.
+
+## 3. Publiser på GitHub Pages
+
+1. Lag et repo på GitHub og push koden til `main`.
+2. Gå til **Settings → Pages**, velg **Deploy from a branch**, branch `main` og mappe `/ (root)`.
+3. Etter et minutt eller to ligger siden på `https://<brukernavn>.github.io/<repo>/`.
+
+På en gratis GitHub-konto må repoet være offentlig for å bruke Pages.
+
+## Kjør lokalt
+
+```bash
+python3 -m http.server 8765
+```
+
+Åpne deretter <http://localhost:8765>.
+
+For å teste en annen dato, kjør dette i nettleserkonsollen og last siden på nytt:
+
+```js
+localStorage.setItem('jb-simuler-dato', '"2026-12-24"')
+```
+
+Fjern det igjen med `localStorage.removeItem('jb-simuler-dato')`.
+
+## Bytte passord
+
+Passordet lagres som en SHA-256-hash i `js/config.js` (små bokstaver). Lag ny hash i Terminal:
+
+```bash
+printf '%s' 'nyttpassord' | shasum -a 256
+```
+
+og lim den inn som `passordHash`.
+
+Passordet er en enkel lås for å holde nysgjerrige ute. Siden er statisk, så den som leser kildekoden kan komme rundt den.
+Det samme gjelder datolåsen på lukene.
+
+## Filer
+
+| Fil | Innhold |
+| --- | --- |
+| `index.html` | Sidens struktur |
+| `css/style.css` | Utseende og animasjoner |
+| `js/config.js` | År, Supabase-nøkler og passord-hash |
+| `js/bruser.js` | Navn, bryggeri og bilde for hver luke |
+| `js/scene.js` | Vinterscenen bak lukene og plassholder-flasker |
+| `js/data.js` | Lagring (Supabase eller demo-modus) |
+| `js/app.js` | Kalender, ratingvindu og toppliste |
+| `supabase/oppsett.sql` | Databasetabell og tilgangsregler |
