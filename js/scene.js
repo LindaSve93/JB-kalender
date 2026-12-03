@@ -221,12 +221,46 @@
     </svg>`;
   }
 
+  // ---------- Bilde for helgeluker (vits i stedet for brus) ----------
+  function lagVits(n) {
+    const r = rng(n * 131);
+    let flak = '';
+    for (let i = 0; i < 18; i++) {
+      flak += `<circle cx="${f1(r() * 400)}" cy="${f1(r() * 400)}" r="${(1 + r() * 2.5).toFixed(1)}" fill="#fff" opacity="${(0.2 + r() * 0.4).toFixed(2)}"/>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+      <defs>
+        <radialGradient id="bg" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#1f6f43"/><stop offset="1" stop-color="#05170e"/></radialGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#bg)"/>
+      ${flak}
+      <g>
+        <path d="M128 238L108 286L172 240Z" fill="#fff8ec"/>
+        <rect x="62" y="122" width="276" height="122" rx="38" fill="#fff8ec"/>
+        <text x="200" y="198" font-family="Georgia, serif" font-size="46" font-style="italic" font-weight="700" fill="#c8102e" text-anchor="middle">Ho ho ho!</text>
+      </g>
+      <g transform="translate(100 132) rotate(-16) scale(-1 1)">
+        <path d="M-34 0C-30 -36 -6 -62 26 -58C12 -46 22 -20 34 0Z" fill="#c8102e"/>
+        <path d="M-20 -8C-16 -34 0 -50 18 -54" stroke="#fff" stroke-opacity=".25" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle cx="27" cy="-58" r="10" fill="#fff8ec"/>
+        <rect x="-42" y="-9" width="84" height="18" rx="9" fill="#fff8ec"/>
+      </g>
+    </svg>`;
+  }
+
   const cache = {};
   function plassholder(n) {
     if (!cache[n]) {
       cache[n] = URL.createObjectURL(new Blob([lagFlaske(n)], { type: 'image/svg+xml' }));
     }
     return cache[n];
+  }
+  function vitsBilde(n) {
+    const k = `v${n}`;
+    if (!cache[k]) {
+      cache[k] = URL.createObjectURL(new Blob([lagVits(n)], { type: 'image/svg+xml' }));
+    }
+    return cache[k];
   }
 
   let sceneUrl = null;
@@ -235,5 +269,5 @@
     return sceneUrl;
   }
 
-  window.JB_SCENE = { scene, plassholder };
+  window.JB_SCENE = { scene, plassholder, vitsBilde };
 })();

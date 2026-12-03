@@ -1,6 +1,7 @@
 # 🎄 Julebrus-kalenderen
 
-En julekalender for GitHub Pages med én julebrus bak hver luke. Hver brus kan rates med terningkast (1–6) på
+En julekalender for GitHub Pages med én julebrus bak hver hverdagsluke. Luker som faller på lørdag eller søndag har
+en julevits i stedet. Hver brus kan rates med terningkast (1–6) på
 **smak, lukt, farge, sprudle, etikett og julestemning**, til sammen 6–36 poeng.
 
 - Passord for å komme inn: `jblover`
@@ -40,6 +41,12 @@ oppdatere ratinger, men ikke slette dem. Du kan se og slette ratinger selv i Sup
    ```
 
 Luker uten bilde viser en plassholder-flaske.
+
+## Helgevitser
+
+Lukene som faller på lørdag eller søndag (i 2026: 5, 6, 12, 13, 19 og 20) har ingen julebrus. De viser en vits, og
+svaret kommer når man trykker «Vis svaret». Helgelukene regnes ut fra `aar` i `js/config.js`. Vitsene står i
+[`js/vitser.js`](js/vitser.js) og brukes i rekkefølge på helgelukene.
 
 ## 3. Publiser på GitHub Pages
 
@@ -86,7 +93,8 @@ Det samme gjelder datolåsen på lukene.
 | `css/style.css` | Utseende og animasjoner |
 | `js/config.js` | År, Supabase-nøkler og passord-hash |
 | `js/bruser.js` | Navn, bryggeri og bilde for hver luke |
-| `js/scene.js` | Vinterscenen bak lukene og plassholder-flasker |
+| `js/vitser.js` | Vitsene for lukene som faller på helg |
+| `js/scene.js` | Vinterscenen bak lukene, plassholder-flasker og vitsebildet |
 | `js/data.js` | Lagring (Supabase eller demo-modus) |
 | `js/app.js` | Kalender, ratingvindu og toppliste |
 | `supabase/oppsett.sql` | Databasetabell og tilgangsregler |

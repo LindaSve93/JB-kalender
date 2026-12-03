@@ -6,7 +6,8 @@
 
   const cfg = window.JB_CONFIG;
   const BRUSER = window.JB_BRUSER || {};
-  const { scene, plassholder } = window.JB_SCENE;
+  const VITSER = window.JB_VITSER || [];
+  const { scene, plassholder, vitsBilde } = window.JB_SCENE;
   const data = window.JB_DATA;
 
   const KATEGORIER = [
@@ -86,6 +87,22 @@
   function dagensLuke() {
     const d = idag();
     return d.getFullYear() === cfg.aar && d.getMonth() === 11 && d.getDate() <= 24 ? d.getDate() : null;
+  }
+
+  // ---------- Helgeluker: vits i stedet for julebrus ----------
+  const HELGELUKER = [];
+  for (let n = 1; n <= 24; n++) {
+    const ukedag = new Date(cfg.aar, 11, n).getDay();
+    if (ukedag === 0 || ukedag === 6) HELGELUKER.push(n);
+  }
+  const erHelg = (n) => HELGELUKER.includes(n);
+  function vitsFor(n) {
+    const i = HELGELUKER.indexOf(n);
+    if (i < 0 || !VITSER.length) return { sporsmal: 'Hva sa julebrusen da den fikk helgefri?', svar: 'Endelig kan jeg slappe av uten å bli ristet!' };
+    return VITSER[i % VITSER.length];
+  }
+  function ukedagNavn(n) {
+    return new Date(cfg.aar, 11, n).getDay() === 6 ? 'lørdag' : 'søndag';
   }
 
   // ---------- Tilstand ----------
@@ -288,10 +305,23 @@
       el.classList.toggle('tilgjengelig', tilgjengelig);
       el.classList.toggle('idag', n === dag);
       el.classList.toggle('apen', aapen);
-      const b = brus(n);
+      el.classList.toggle('helg', erHelg(n));
       const img = $('.luke-bilde', el);
-      if (aapen && !img.getAttribute('src')) img.src = b.bilde;
       const merke = $('.luke-merke', el);
+      if (erHelg(n)) {
+        if (aapen && !img.getAttribute('src')) img.src = vitsBilde(n);
+        if (aapen) {
+          merke.textContent = 'Helgevits 😄';
+          merke.classList.remove('tom');
+          el.title = 'Helgevits';
+          el.setAttribute('aria-label', `Luke ${n}: helgevits`);
+        } else {
+          el.title = tilgjengelig ? `Åpne luke ${n}` : `Luke ${n} åpner ${n}. desember`;
+        }
+        continue;
+      }
+      const b = brus(n);
+      if (aapen && !img.getAttribute('src')) img.src = b.bilde;
       if (aapen) {
         const st = statistikk(n);
         merke.textContent = st.antall ? `★ ${fmt(st.total)}` : 'Ikke ratet ennå';
@@ -434,7 +464,34 @@
     </form>`;
   }
 
+  // ---------- Vitsemodal (helgeluker) ----------
+  function aapneVits(n) {
+    aktivLuke = null;
+    const v = vitsFor(n);
+    aapneModal(`<div class="modal-kort vits-modal" role="dialog" aria-modal="true" aria-labelledby="vits-tittel">
+      <button class="lukk" type="button" aria-label="Lukk">×</button>
+      <span class="luke-baand">Luke ${n}</span>
+      <h2 class="vits-tittel" id="vits-tittel">Helgevits!</h2>
+      <p class="vits-ingress">Det er ${ukedagNavn(n)}, og julebrusen har tatt helgefri. Her er en vits i stedet 🎅</p>
+      <p class="vits-boble">${esc(v.sporsmal)}</p>
+      <button class="knapp knapp-gull vits-knapp" type="button">Vis svaret 🥁</button>
+      <p class="vits-svar" aria-live="polite"></p>
+    </div>`);
+    const kort = $('.vits-modal', modal);
+    const knapp = $('.vits-knapp', kort);
+    setTimeout(() => knapp.focus(), 80);
+    knapp.addEventListener('click', () => {
+      const r = knapp.getBoundingClientRect();
+      const svar = $('.vits-svar', kort);
+      svar.textContent = v.svar;
+      svar.classList.add('vis');
+      knapp.hidden = true;
+      feire(r.left + r.width / 2, r.top + r.height / 2);
+    });
+  }
+
   function aapneBrus(n) {
+    if (erHelg(n)) { aapneVits(n); return; }
     aktivLuke = n;
     const b = brus(n);
     const st = statistikk(n);
@@ -580,6 +637,7 @@
     aktivLuke = null;
     const rangert = [];
     for (let n = 1; n <= 24; n++) {
+      if (erHelg(n)) continue;
       const st = statistikk(n);
       if (st.antall) rangert.push({ n, st, b: brus(n) });
     }
@@ -656,7 +714,8 @@
   // ---------- Oppstart ----------
   function visKalender() {
     $('#app').hidden = false;
-    $('#aar').textContent = cfg.aar;
+    const antallHelg = HELGELUKER.length;
+    $('#undertittel').textContent = `${cfg.aar} · ${24 - antallHelg} julebruser · ${antallHelg} helgevitser · 6 terningkast`;
     $('#demo-merke').hidden = data.harSupabase;
     byggLuker();
     hentData(false);
