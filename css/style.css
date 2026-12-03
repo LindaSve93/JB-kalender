@@ -182,6 +182,21 @@ button { font-family: inherit; }
 .luke.apen .luke-merke { opacity: 1; }
 .luke-merke.tom { color: rgba(255, 248, 236, .75); font-weight: 700; }
 
+/* Lukenummer som liten julekule i hjørnet når luka er åpen */
+.luke-nr {
+  --kule: #b3122b;
+  position: absolute; top: 8px; right: 8px; z-index: 1;
+  display: grid; place-items: center; width: clamp(28px, 2.7vw, 42px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 40%), var(--kule);
+  box-shadow: 0 0 0 2px rgba(248, 227, 163, .9), 0 3px 8px rgba(0, 0, 0, .5);
+  font-family: var(--skrift-tall); font-style: italic; font-weight: 800; line-height: 1;
+  font-size: clamp(14px, 1.35vw, 21px); color: #ffe7a1; text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
+  opacity: 0; transform: scale(.4); transition: opacity .35s .7s, transform .45s .7s cubic-bezier(.3, 1.6, .5, 1);
+}
+.luke.apen .luke-nr { opacity: 1; transform: none; }
+.luke:nth-child(3n+2) .luke-nr { --kule: #1d6b42; }
+.luke:nth-child(3n) .luke-nr { --kule: #1b3a6b; }
+
 .dor {
   position: absolute; inset: 0; display: block; transform-origin: 0% 50%; transform-style: preserve-3d;
   transition: transform 1s cubic-bezier(.3, 1.25, .45, 1);

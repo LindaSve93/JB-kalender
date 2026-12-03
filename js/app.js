@@ -251,7 +251,7 @@
     let html = '';
     for (let n = 1; n <= 24; n++) {
       html += `<button class="luke" type="button" data-luke="${n}" style="grid-area:d${n}" aria-label="Luke ${n}">
-        <span class="luke-hull"><img class="luke-bilde" alt="" data-luke="${n}" decoding="async"><span class="luke-merke"></span></span>
+        <span class="luke-hull"><img class="luke-bilde" alt="" data-luke="${n}" decoding="async"><span class="luke-nr" aria-hidden="true">${n}</span><span class="luke-merke"></span></span>
         <span class="dor"><span class="dor-front"><span class="dor-nr">${n}</span></span><span class="dor-bak"></span></span>
       </button>`;
     }
