@@ -1,7 +1,7 @@
 # 🎄 Julebrus-kalenderen
 
 En julekalender for GitHub Pages med én julebrus bak hver hverdagsluke. Luker som faller på lørdag eller søndag har
-en julevits i stedet. Hver brus kan rates med terningkast (1–6) på
+en julevits i stedet, med mindre det ligger et bilde for luken. Hver brus kan rates med terningkast (1–6) på
 **smak, lukt, farge, sprudle, etikett og julestemning**, til sammen 6–36 poeng.
 
 - Passord for å komme inn: `jblover`
@@ -33,7 +33,7 @@ oppdatere ratinger, men ikke slette dem. Du kan se og slette ratinger selv i Sup
 ## 2. Legg inn brusene
 
 1. Legg bildene i mappen `bilder/` og gi dem lukenummeret som navn: `1.jpg`, `2.jpg` … `24.jpg`.
-   `.jpg`, `.jpeg`, `.png` og `.webp` fungerer. Stående eller kvadratiske bilder på ca. 800 px fungerer best.
+   `.jpg`, `.jpeg`, `.png`, `.webp` og `.avif` fungerer. Stående eller kvadratiske bilder på ca. 800 px fungerer best.
 2. Fyll inn navn og bryggeri i [`js/bruser.js`](js/bruser.js). La `bilde` stå som `null`, så hentes bildet automatisk:
 
    ```js
@@ -44,9 +44,13 @@ Luker uten bilde viser en plassholder-flaske.
 
 ## Helgevitser
 
-Lukene som faller på lørdag eller søndag (i 2026: 5, 6, 12, 13, 19 og 20) har ingen julebrus. De viser en vits, og
-svaret kommer når man trykker «Vis svaret». Helgelukene regnes ut fra `aar` i `js/config.js`. Vitsene står i
-[`js/vitser.js`](js/vitser.js) og brukes i rekkefølge på helgelukene.
+Lukene som faller på lørdag eller søndag (i 2026: 5, 6, 12, 13, 19 og 20) ser først etter et bilde i `bilder/`
+(f.eks. `bilder/20.png`). Finnes det, blir luken en vanlig julebrus som kan rates. Finnes det ikke, viser luken en vits,
+og svaret kommer når man trykker «Vis svaret». Bildesjekken gjøres først når luken har åpnet, så en julebrus på en
+helgedag forblir en overraskelse til da.
+
+Helgelukene regnes ut fra `aar` i `js/config.js`. Vitsene står i [`js/vitser.js`](js/vitser.js) og brukes i
+rekkefølge på helgelukene.
 
 ## 3. Publiser på GitHub Pages
 

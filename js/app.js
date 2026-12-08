@@ -41,8 +41,8 @@
   const tallFormat = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const fmt = (x) => tallFormat.format(x);
 
-  // Bilder hentes automatisk fra bilder/<lukenummer>.jpg (eller .jpeg/.png/.webp)
-  const ENDELSER = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'];
+  // Bilder hentes automatisk fra bilder/<lukenummer>.jpg (eller .jpeg/.png/.webp/.avif)
+  const ENDELSER = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'JPG', 'JPEG', 'PNG'];
   const funnetBilde = {};
   const manglerBilde = new Set();
   function bildeFor(n) {
@@ -51,6 +51,22 @@
     if (funnetBilde[n]) return funnetBilde[n];
     if (manglerBilde.has(n)) return plassholder(n);
     return `bilder/${n}.${ENDELSER[0]}`;
+  }
+
+  // Ser om det ligger et bilde for luken i bilder/ (prøver alle filendelsene) og husker hvor det lå.
+  // Et bilde satt direkte i js/bruser.js teller også.
+  function finnBilde(n) {
+    if ((BRUSER[n] || {}).bilde) return Promise.resolve(true);
+    return new Promise((ferdig) => {
+      const img = new Image();
+      let i = 0;
+      img.onload = () => { funnetBilde[n] = img.getAttribute('src'); ferdig(true); };
+      img.onerror = () => {
+        if (++i < ENDELSER.length) img.src = `bilder/${n}.${ENDELSER[i]}`;
+        else ferdig(false);
+      };
+      img.src = `bilder/${n}.${ENDELSER[0]}`;
+    });
   }
 
   function brus(n) {
@@ -89,15 +105,30 @@
     return d.getFullYear() === cfg.aar && d.getMonth() === 11 && d.getDate() <= 24 ? d.getDate() : null;
   }
 
-  // ---------- Helgeluker: vits i stedet for julebrus ----------
-  const HELGELUKER = [];
+  // ---------- Helgeluker: vits, med mindre det ligger et bilde for dagen ----------
+  // Finnes det et bilde for en helgeluke (f.eks. bilder/20.png), blir den en vanlig julebrusluke.
+  // Uten bilde blir det vits. Vi ser bare etter bilder for luker som har åpnet, så ingenting røpes på forhånd.
+  const HELGEDAGER = [];
   for (let n = 1; n <= 24; n++) {
     const ukedag = new Date(cfg.aar, 11, n).getDay();
-    if (ukedag === 0 || ukedag === 6) HELGELUKER.push(n);
+    if (ukedag === 0 || ukedag === 6) HELGEDAGER.push(n);
   }
-  const erHelg = (n) => HELGELUKER.includes(n);
+  const helgStatus = {}; // lukenummer → 'sjekker' | 'brus' | 'vits'
+  const helgSjekk = {}; // lukenummer → promise som er ferdig når bildesjekken er gjort
+  function sjekkHelgeluker() {
+    for (const n of HELGEDAGER) {
+      if (helgStatus[n] || !erApen(n)) continue;
+      helgStatus[n] = 'sjekker';
+      helgSjekk[n] = finnBilde(n).then((harBilde) => {
+        helgStatus[n] = harBilde ? 'brus' : 'vits';
+        oppdaterLuker();
+      });
+    }
+  }
+  const erVitsLuke = (n) => HELGEDAGER.includes(n) && helgStatus[n] !== 'brus';
+  const venterPaaBilde = (n) => helgStatus[n] === 'sjekker';
   function vitsFor(n) {
-    const i = HELGELUKER.indexOf(n);
+    const i = HELGEDAGER.indexOf(n);
     if (i < 0 || !VITSER.length) return { sporsmal: 'Hva sa julebrusen da den fikk helgefri?', svar: 'Endelig kan jeg slappe av uten å bli ristet!' };
     return VITSER[i % VITSER.length];
   }
@@ -296,6 +327,7 @@
   }
 
   function oppdaterLuker() {
+    sjekkHelgeluker();
     const dag = dagensLuke();
     for (const el of $$('.luke')) {
       const n = +el.dataset.luke;
@@ -305,10 +337,15 @@
       el.classList.toggle('tilgjengelig', tilgjengelig);
       el.classList.toggle('idag', n === dag);
       el.classList.toggle('apen', aapen);
-      el.classList.toggle('helg', erHelg(n));
+      el.classList.toggle('helg', erVitsLuke(n));
       const img = $('.luke-bilde', el);
       const merke = $('.luke-merke', el);
-      if (erHelg(n)) {
+      if (venterPaaBilde(n)) {
+        // Vet ikke ennå om det blir brus eller vits – lukene oppdateres når bildesjekken er ferdig
+        el.title = `Åpne luke ${n}`;
+        continue;
+      }
+      if (erVitsLuke(n)) {
         if (aapen && !img.getAttribute('src')) img.src = vitsBilde(n);
         if (aapen) {
           merke.textContent = 'Helgevits 😄';
@@ -340,6 +377,8 @@
     for (let n = 1; n <= 24; n++) if (erApen(n)) apne++;
     const antall = ratinger.length;
     $('#statistikk').textContent = `${apne} av 24 luker åpne · ${antall} ${antall === 1 ? 'rating' : 'ratinger'}`;
+    const vitser = HELGEDAGER.filter(erVitsLuke).length;
+    $('#undertittel').textContent = `${cfg.aar} · ${24 - vitser} julebruser · ${vitser} helgevitser · 6 terningkast`;
   }
 
   function klikkLuke(n, el) {
@@ -491,7 +530,9 @@
   }
 
   function aapneBrus(n) {
-    if (erHelg(n)) { aapneVits(n); return; }
+    sjekkHelgeluker();
+    if (venterPaaBilde(n)) { helgSjekk[n].then(() => aapneBrus(n)); return; }
+    if (erVitsLuke(n)) { aapneVits(n); return; }
     aktivLuke = n;
     const b = brus(n);
     const st = statistikk(n);
@@ -637,7 +678,7 @@
     aktivLuke = null;
     const rangert = [];
     for (let n = 1; n <= 24; n++) {
-      if (erHelg(n)) continue;
+      if (erVitsLuke(n)) continue;
       const st = statistikk(n);
       if (st.antall) rangert.push({ n, st, b: brus(n) });
     }
@@ -714,8 +755,6 @@
   // ---------- Oppstart ----------
   function visKalender() {
     $('#app').hidden = false;
-    const antallHelg = HELGELUKER.length;
-    $('#undertittel').textContent = `${cfg.aar} · ${24 - antallHelg} julebruser · ${antallHelg} helgevitser · 6 terningkast`;
     $('#demo-merke').hidden = data.harSupabase;
     byggLuker();
     hentData(false);

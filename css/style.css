@@ -181,6 +181,7 @@ button { font-family: inherit; }
 }
 .luke.apen .luke-merke { opacity: 1; }
 .luke-merke.tom { color: rgba(255, 248, 236, .75); font-weight: 700; }
+.luke-merke:empty { display: none; }
 
 /* Lukenummer som liten julekule i hjørnet når luka er åpen */
 .luke-nr {
