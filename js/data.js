@@ -10,12 +10,18 @@
   const tabell = `${url}/rest/v1/ratings`;
   const FELT = 'luke,navn,smak,lukt,farge,sprudle,etikett,julestemning,total,opprettet,oppdatert';
   const LOKAL_NOKKEL = 'jb-demo-ratinger';
+  const KOMMENTAR_MAKS = 100;
+  // Blir false hvis databasen mangler kolonnen «kommentar» (se supabase/oppsett.sql)
+  let kommentarStotte = true;
 
   function normNavn(navn) {
     return String(navn || '').trim().replace(/\s+/g, ' ');
   }
   function navnNokkel(navn) {
     return normNavn(navn).toLowerCase();
+  }
+  function normKommentar(tekst) {
+    return String(tekst || '').trim().replace(/\s+/g, ' ').slice(0, KOMMENTAR_MAKS);
   }
 
   function hoder(ekstra) {
@@ -45,7 +51,13 @@
 
   async function hentAlle() {
     if (!harSupabase) return lokalHent().map(medTotal);
-    const svar = await fetch(`${tabell}?select=${FELT}&order=oppdatert.desc`, { headers: hoder(), cache: 'no-store' });
+    const hent = (felt) => fetch(`${tabell}?select=${felt}&order=oppdatert.desc`, { headers: hoder(), cache: 'no-store' });
+    let svar = await hent(kommentarStotte ? `${FELT},kommentar` : FELT);
+    if (svar.status === 400 && kommentarStotte) {
+      // Kolonnen «kommentar» finnes ikke ennå: hent uten, og skjul kommentarfeltet
+      kommentarStotte = false;
+      svar = await hent(FELT);
+    }
     if (!svar.ok) throw new Error(`Kunne ikke hente ratinger (${svar.status})`);
     return svar.json();
   }
@@ -60,6 +72,7 @@
       sprudle: rating.sprudle, etikett: rating.etikett, julestemning: rating.julestemning,
       oppdatert: naa,
     };
+    if (kommentarStotte) rad.kommentar = normKommentar(rating.kommentar) || null;
     if (!harSupabase) {
       const liste = lokalHent();
       const i = liste.findIndex((r) => r.luke === rad.luke && navnNokkel(r.navn) === navnNokkel(rad.navn));
@@ -81,5 +94,8 @@
     return medTotal(rad);
   }
 
-  window.JB_DATA = { harSupabase, hentAlle, lagre, normNavn, navnNokkel };
+  window.JB_DATA = {
+    harSupabase, hentAlle, lagre, normNavn, navnNokkel, normKommentar, KOMMENTAR_MAKS,
+    harKommentar: () => kommentarStotte,
+  };
 })();

@@ -337,6 +337,10 @@ button { font-family: inherit; }
 .kategorier { margin: 10px 0 0; }
 .kat-rad { display: grid; grid-template-columns: 170px 1fr; align-items: center; padding: 6px 0; border-bottom: 1px dashed #e7d7b8; }
 .kat-rad:last-child { border-bottom: 0; }
+.kommentar-felt { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.kommentar-felt[hidden] { display: none; }
+.kommentar-felt label { font-weight: 800; white-space: nowrap; }
+.kommentar-felt .felt { padding: .55em .9em; font-size: 16px; }
 .kat-navn { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 10px; }
 .kat-ikon { font-size: 22px; width: 28px; text-align: center; }
 .terninger { display: flex; gap: clamp(8px, .9vw, 14px); }
@@ -377,6 +381,15 @@ button { font-family: inherit; }
 .rating-tabell td:first-child { text-align: left; border-radius: 12px 0 0 12px; padding-left: 14px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rating-tabell td:last-child { border-radius: 0 12px 12px 0; padding-right: 14px; font-family: var(--skrift-tall); font-style: italic; font-size: 21px; color: var(--rod); }
 .rating-tabell tr.meg td { background: #fff3cf; }
+/* Kommentaren henger fast under raden sin */
+.rating-tabell tr.har-kommentar td:first-child { border-bottom-left-radius: 0; }
+.rating-tabell tr.har-kommentar td:last-child { border-bottom-right-radius: 0; }
+.rating-tabell tr.kommentar-rad td {
+  text-align: left; padding: 0 14px 10px; border-radius: 0 0 12px 12px; box-shadow: 0 -6px 0 #fff;
+  font-family: var(--skrift); font-style: italic; font-weight: 600; font-size: 14.5px; color: var(--tekst-dempet);
+  white-space: normal; overflow-wrap: anywhere; max-width: none;
+}
+.rating-tabell tr.kommentar-rad.meg td { box-shadow: 0 -6px 0 #fff3cf; }
 .meg-merke { font-size: 11px; font-weight: 800; color: #fff; background: var(--gronn); padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; }
 .prikk { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; }
 .s1 { background: #f9d3cd; color: #8e1b12; }

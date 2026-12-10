@@ -2,12 +2,13 @@
 
 En julekalender for GitHub Pages med én julebrus bak hver hverdagsluke. Luker som faller på lørdag eller søndag har
 en julevits i stedet, med mindre det ligger et bilde for luken. Hver brus kan rates med terningkast (1–6) på
-**smak, lukt, farge, sprudle, etikett og julestemning**, til sammen 6–36 poeng.
+**smak, lukt, farge, sprudle, etikett og julestemning**, til sammen 6–36 poeng. Man kan også legge ved en valgfri
+kommentar på én linje (maks 100 tegn).
 
 - Passord for å komme inn: `jblover`
 - Én luke åpner per dag fra 1. desember. Tidligere luker forblir åpne.
 - Alle kan rate, men må skrive navnet sitt. Hvert navn kan gi én rating per brus, og kan oppdatere den.
-- Hver brus viser snitt per kategori og alle enkeltratinger. Topplisten rangerer alle brusene.
+- Hver brus viser snitt per kategori og alle enkeltratinger med kommentarer. Topplisten rangerer alle brusene.
 
 Siden er ren HTML, CSS og JavaScript uten byggesteg.
 
@@ -29,6 +30,15 @@ Uten database kjører siden i **demo-modus**: ratinger lagres bare i nettleseren
 
 Nøkkelen er laget for å ligge åpent i nettsider. Tilgangsreglene i SQL-filen gjør at besøkende kan lese, legge inn og
 oppdatere ratinger, men ikke slette dem. Du kan se og slette ratinger selv i Supabase under **Table Editor → ratings**.
+
+Har du satt opp databasen før kommentarene kom, kjør hele `oppsett.sql` på nytt (det er trygt), eller bare dette:
+
+```sql
+alter table public.ratings add column if not exists kommentar text
+  check (kommentar is null or char_length(kommentar) <= 100);
+```
+
+Til kolonnen finnes, skjuler siden kommentarfeltet og fungerer ellers som før.
 
 ## 2. Legg inn brusene
 

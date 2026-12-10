@@ -23,6 +23,10 @@ create table if not exists public.ratings (
   constraint en_rating_per_navn unique (luke, navn_key)
 );
 
+-- Valgfri kommentar (en oneliner) til hver rating. Trygt å kjøre også om tabellen finnes fra før.
+alter table public.ratings add column if not exists kommentar text
+  check (kommentar is null or char_length(kommentar) <= 100);
+
 -- Tilgangsregler: alle med nettsiden kan lese, legge inn og oppdatere – ikke slette.
 alter table public.ratings enable row level security;
 

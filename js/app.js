@@ -476,7 +476,10 @@
       <thead><tr><th>Navn</th>${KATEGORIER.map((k) => `<th title="${k.navn}">${k.ikon}</th>`).join('')}<th>Sum</th></tr></thead>
       <tbody>${liste.map((r) => {
         const erMeg = meg && data.navnNokkel(r.navn) === meg;
-        return `<tr class="${erMeg ? 'meg' : ''}"><td title="${esc(r.navn)}">${esc(r.navn)}${erMeg ? '<span class="meg-merke">deg</span>' : ''}</td>${KATEGORIER.map((k) => `<td><span class="prikk s${r[k.key]}">${r[k.key]}</span></td>`).join('')}<td>${r.total}</td></tr>`;
+        const kommentar = data.normKommentar(r.kommentar);
+        const klasser = [erMeg ? 'meg' : '', kommentar ? 'har-kommentar' : ''].filter(Boolean).join(' ');
+        return `<tr class="${klasser}"><td title="${esc(r.navn)}">${esc(r.navn)}${erMeg ? '<span class="meg-merke">deg</span>' : ''}</td>${KATEGORIER.map((k) => `<td><span class="prikk s${r[k.key]}">${r[k.key]}</span></td>`).join('')}<td>${r.total}</td></tr>`
+          + (kommentar ? `<tr class="kommentar-rad${erMeg ? ' meg' : ''}"><td colspan="${KATEGORIER.length + 2}">💬 «${esc(kommentar)}»</td></tr>` : '');
       }).join('')}</tbody>
     </table>`;
   }
@@ -493,6 +496,10 @@
           <span class="kat-navn"><span class="kat-ikon">${k.ikon}</span>${k.navn}</span>
           <div class="terninger" role="group" aria-label="${k.navn}">${[1, 2, 3, 4, 5, 6].map((v) => `<button type="button" class="terning" data-verdi="${v}" aria-pressed="false" aria-label="${k.navn}: ${v}">${terning(v)}</button>`).join('')}</div>
         </div>`).join('')}
+      </div>
+      <div class="kommentar-felt"${data.harKommentar() ? '' : ' hidden'}>
+        <label for="rate-kommentar">Kommentar</label>
+        <input id="rate-kommentar" class="felt" name="kommentar" maxlength="${data.KOMMENTAR_MAKS}" autocomplete="off" placeholder="En kort oneliner om brusen (valgfritt)">
       </div>
       <div class="sum-rad">
         <div class="sum-tall"><span class="sum-verdi">–</span><span class="sum-maks">/ 36</span></div>
@@ -587,6 +594,7 @@
   function settOppSkjema(kort, n) {
     const skjema = $('.rate-skjema', kort);
     const navnFelt = $('#rate-navn', skjema);
+    const kommentarFelt = $('#rate-kommentar', skjema);
     const info = $('.navn-info', skjema);
     const knapp = $('.send-knapp', skjema);
     const feil = $('.skjema-feil', skjema);
@@ -615,10 +623,11 @@
       const nokkel = eks ? data.navnNokkel(eks.navn) : null;
       if (eks && nokkel !== sistTreff) {
         for (const k of KATEGORIER) settVerdi(k.key, eks[k.key]);
+        kommentarFelt.value = data.normKommentar(eks.kommentar);
       }
       sistTreff = nokkel;
       info.hidden = !eks;
-      if (eks) info.textContent = `«${eks.navn}» har allerede ratet denne brusen. Endre terningene og trykk «Oppdater rating».`;
+      if (eks) info.textContent = `«${eks.navn}» har allerede ratet denne brusen. Endre terningene eller kommentaren og trykk «Oppdater rating».`;
       knapp.textContent = eks ? 'Oppdater rating 🎁' : 'Send rating 🎁';
       oppdaterSum();
     }
@@ -646,7 +655,7 @@
       knapp.disabled = true;
       knapp.textContent = 'Lagrer …';
       try {
-        const rating = { luke: n, navn };
+        const rating = { luke: n, navn, kommentar: kommentarFelt.value };
         for (const k of KATEGORIER) rating[k.key] = valg[k.key];
         const lagretRating = await data.lagre(rating);
         // Oppdater lokal liste med en gang
