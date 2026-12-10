@@ -8,7 +8,8 @@ kommentar på én linje (maks 100 tegn).
 - Passord for å komme inn: `jblover`
 - Én luke åpner per dag fra 1. desember. Tidligere luker forblir åpne.
 - Alle kan rate, men må skrive navnet sitt. Hvert navn kan gi én rating per brus, og kan oppdatere den.
-- Hver brus viser snitt per kategori og alle enkeltratinger med kommentarer. Topplisten rangerer alle brusene.
+- Hver brus viser snitt per kategori og alle enkeltratinger med kommentarer. Statistikksiden har topplister sammenlagt og for hver
+  kategori, enten for alle smakere eller for én person, og viser hvem som er flittigst, rausest og strengest.
 
 Siden er ren HTML, CSS og JavaScript uten byggesteg.
 
@@ -110,5 +111,5 @@ Det samme gjelder datolåsen på lukene.
 | `js/vitser.js` | Vitsene for lukene som faller på helg |
 | `js/scene.js` | Vinterscenen bak lukene, plassholder-flasker og vitsebildet |
 | `js/data.js` | Lagring (Supabase eller demo-modus) |
-| `js/app.js` | Kalender, ratingvindu og toppliste |
+| `js/app.js` | Kalender, ratingvindu og statistikk |
 | `supabase/oppsett.sql` | Databasetabell og tilgangsregler |

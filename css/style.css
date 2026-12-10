@@ -429,10 +429,23 @@ button { font-family: inherit; }
 .vits-svar.vis { animation: vits-inn .55s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes vits-inn { from { opacity: 0; transform: scale(.6) rotate(-4deg); } to { opacity: 1; transform: none; } }
 
-/* ---------- Toppliste ---------- */
-.topp-modal { display: flex; flex-direction: column; padding: 34px 40px 26px; overflow: auto; }
+/* ---------- Statistikk og topplister ---------- */
+.topp-modal { display: flex; flex-direction: column; padding: 34px 40px 0; }
 .topp-modal h2 { margin: 0 0 4px; font-family: var(--skrift-jul); font-size: 46px; color: var(--rod); line-height: 1; }
-.topp-modal .ingress { margin: 0 0 10px; color: var(--tekst-dempet); font-weight: 700; }
+.topp-modal .ingress { margin: 0; color: var(--tekst-dempet); font-weight: 700; }
+.stat-hode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-right: 56px; }
+.stat-hode h2 { margin: 0; }
+.topp-modal .stat-hode + .ingress { margin-top: 4px; }
+.smaker-velger { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; color: var(--tekst-dempet); white-space: nowrap; }
+.smaker-velger select {
+  width: auto; max-width: 280px; padding: .5em 2.4em .5em .9em; font-size: 15px; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237a5f4a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .9em center / 12px 8px;
+}
+.stat-faner { flex-wrap: wrap; padding-right: 0; margin: 16px 0 4px; }
+.stat-faner .fane { padding: .55em 1.05em; }
+/* Innholdet ruller under fanene. Ekstra luft på sidene så skygger og hover-flytt ikke klippes. */
+.stat-innhold { flex: 1; min-height: 0; overflow: auto; margin: 0 -14px; padding: 12px 14px 26px; }
 .pall { display: flex; justify-content: center; align-items: flex-end; gap: 22px; margin: 8px 0 22px; }
 .pall-plass { display: flex; flex-direction: column; align-items: center; width: 200px; cursor: pointer; border: 0; background: none; padding: 0; color: inherit; font: inherit; }
 .pall-plass img { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; border: 5px solid #fff; box-shadow: 0 10px 22px rgba(0, 0, 0, .25); transition: transform .2s; }
@@ -462,12 +475,42 @@ button { font-family: inherit; }
 .topp-rad .stolpe > span { background: linear-gradient(90deg, #e8a33a, var(--rod)); }
 .topp-poeng { font-family: var(--skrift-tall); font-style: italic; font-weight: 800; font-size: 26px; color: var(--rod); text-align: right; }
 .topp-antall { font-size: 13px; font-weight: 700; color: var(--tekst-dempet); text-align: right; }
-.smakere { background: #fff; border-radius: 18px; padding: 16px 18px; }
-.smakere h3 { margin: 0 0 10px; font-size: 16px; font-weight: 900; }
-.smakere ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.smakere li { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 14.5px; }
-.smakere li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.smakere li b { color: var(--gronn); white-space: nowrap; }
+.topp-navn .topp-kommentar { font-style: italic; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Kategorivinnere / favoritter ved siden av topplisten */
+.sidekort { background: #fff; border-radius: 18px; padding: 16px 12px 12px; }
+.sidekort h3 { margin: 0 0 8px 8px; font-size: 16px; font-weight: 900; }
+.vinnere { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.vinner {
+  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center;
+  padding: 7px 10px; border: 0; border-radius: 12px; background: none; cursor: pointer; text-align: left;
+  color: inherit; font: inherit; transition: background .15s;
+}
+.vinner:hover { background: var(--krem); }
+.vinner.aktiv { background: #fff3cf; }
+.vinner-kat { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--tekst-dempet); }
+.vinner-navn { grid-column: 1; font-size: 14.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vinner b { grid-column: 2; grid-row: 1 / span 2; font-family: var(--skrift-tall); font-style: italic; font-weight: 800; font-size: 22px; color: var(--rod); }
+
+/* Smakerne */
+.utmerkelser { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 12px; }
+.utmerkelse {
+  display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 18px; border-radius: 18px; background: #fff;
+  font-size: 14px; font-weight: 700; color: var(--tekst-dempet);
+}
+.utmerkelse-ikon { font-size: 38px; line-height: 1; }
+.utmerkelse-tekst { min-width: 0; }
+.utmerkelse small { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.utmerkelse strong { display: block; font-size: 20px; font-weight: 900; color: var(--tekst); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rating-tabell th.liten { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--tekst-dempet); }
+.prikk.bred { width: 44px; }
+.smaker-tabell tr.valgt td { background: #e6f3ea; }
+.smaker-lenke {
+  max-width: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit; text-align: left;
+  vertical-align: bottom; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-decoration: underline dotted rgba(122, 95, 74, .55); text-underline-offset: 3px;
+}
+.smaker-lenke:hover { color: var(--rod); text-decoration-color: currentColor; }
 
 /* ---------- Toast ---------- */
 .toast {
@@ -495,6 +538,13 @@ button { font-family: inherit; }
   .brus-venstre, .brus-hoyre { padding-top: 26px; padding-bottom: 16px; }
   .snitt-kat li { font-size: 12.5px; }
   .kat-rad { padding: 2px 0; }
+  /* Lav skjerm: hele statistikkortet ruller, og fanene ligger på én rad som kan sveipes */
+  .topp-modal { padding-top: 24px; overflow: auto; }
+  .topp-modal h2 { font-size: 36px; }
+  .stat-innhold { flex: none; overflow: visible; }
+  .stat-faner { flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px -14px 0; padding: 0 14px 4px; }
+  .stat-faner::-webkit-scrollbar { display: none; }
+  .stat-faner .fane { flex: none; }
 }
 @media (max-width: 900px) {
   .statistikk { display: none; }
@@ -502,6 +552,8 @@ button { font-family: inherit; }
   .topp-kolonner { grid-template-columns: 1fr; }
   .topp-rad { grid-template-columns: 30px 44px 1fr 60px; }
   .topp-rad .stolpe, .topp-antall { display: none; }
+  .topp-modal { padding: 28px 22px 0; }
+  .topp-modal h2 { font-size: 38px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

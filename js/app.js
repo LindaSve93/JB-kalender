@@ -682,66 +682,208 @@
     sjekkNavn();
   }
 
-  // ---------- Toppliste ----------
-  function aapneToppliste() {
-    aktivLuke = null;
-    const rangert = [];
+  // ---------- Statistikk: topplister per kriterium, for alle eller én smaker ----------
+  const KRITERIER = [
+    { key: 'total', navn: 'Sammenlagt', ikon: '🏆', maks: 36 },
+    ...KATEGORIER.map((k) => Object.assign({ maks: 6 }, k)),
+    { key: 'smakere', navn: 'Smakerne', ikon: '👥' },
+  ];
+  let valgtKriterium = 'total';
+  let valgtSmaker = ''; // navnenøkkel, eller '' for alle smakere
+
+  const antallTekst = (n, en, flere) => `${n} ${n === 1 ? en : flere}`;
+
+  // Bruser med ratinger, best først. Med en smaker valgt teller bare den personens rating.
+  // Likt resultat avgjøres av sammenlagtscoren, deretter antall ratinger.
+  function rangerBruser(kriterium, smaker) {
+    const liste = [];
     for (let n = 1; n <= 24; n++) {
       if (erVitsLuke(n)) continue;
       const st = statistikk(n);
-      if (st.antall) rangert.push({ n, st, b: brus(n) });
+      if (!st.antall) continue;
+      const alle = kriterium === 'total' ? st.total : st.snitt[kriterium];
+      const rad = { n, b: brus(n), alle, score: alle, total: st.total, antall: st.antall, kommentar: '' };
+      if (smaker) {
+        const r = ratingerFor(n).find((x) => data.navnNokkel(x.navn) === smaker);
+        if (!r) continue;
+        Object.assign(rad, { score: r[kriterium], total: r.total, antall: 1, kommentar: String(r.kommentar || '').trim() });
+      }
+      liste.push(rad);
     }
-    rangert.sort((a, b) => b.st.total - a.st.total || b.st.antall - a.st.antall);
+    return liste.sort((a, b) => b.score - a.score || b.total - a.total || b.antall - a.antall || a.n - b.n);
+  }
 
+  // Alle som har ratet, med antall og snittet de gir per kategori og sammenlagt
+  function smakerListe() {
     const smakere = new Map();
     for (const r of ratinger) {
       const k = data.navnNokkel(r.navn);
-      if (!smakere.has(k)) smakere.set(k, { navn: r.navn, antall: 0 });
-      smakere.get(k).antall++;
+      if (!smakere.has(k)) smakere.set(k, { nokkel: k, navn: r.navn, antall: 0, sum: 0, kat: {} });
+      const s = smakere.get(k);
+      s.antall++;
+      s.sum += r.total;
+      for (const kat of KATEGORIER) s.kat[kat.key] = (s.kat[kat.key] || 0) + r[kat.key];
     }
-    const smakerListe = [...smakere.values()].sort((a, b) => b.antall - a.antall || a.navn.localeCompare(b.navn, 'nb'));
+    const liste = [...smakere.values()];
+    for (const s of liste) {
+      s.snitt = s.sum / s.antall;
+      for (const kat of KATEGORIER) s.kat[kat.key] /= s.antall;
+    }
+    return liste.sort((a, b) => b.antall - a.antall || a.navn.localeCompare(b.navn, 'nb'));
+  }
 
-    let innhold;
-    if (!rangert.length) {
-      innhold = `<div class="tom-tilstand"><span class="stor">🏆</span>Ingen ratinger ennå – åpne en luke og sett i gang!</div>`;
-    } else {
-      const pall = [rangert[1], rangert[0], rangert[2]].map((x, i) => {
-        if (!x) return '<div class="pall-plass" aria-hidden="true"></div>';
-        const plass = [2, 1, 3][i];
-        return `<button class="pall-plass p${plass}" type="button" data-vis-luke="${x.n}">
+  function pallHtml(rangert, poeng) {
+    return [rangert[1], rangert[0], rangert[2]].map((x, i) => {
+      if (!x) return '<div class="pall-plass" aria-hidden="true"></div>';
+      const plass = [2, 1, 3][i];
+      return `<button class="pall-plass p${plass}" type="button" data-vis-luke="${x.n}">
           <img src="${esc(x.b.bilde)}" alt="" data-luke="${x.n}">
           <span class="pall-navn">${esc(x.b.navn)}</span>
-          <span class="pall-score">${fmt(x.st.total)}</span>
+          <span class="pall-score">${poeng(x.score)}</span>
           <span class="pall-sokkel">${plass}</span>
         </button>`;
-      }).join('');
-      const liste = rangert.map((x, i) => `<li><button class="topp-rad" type="button" data-vis-luke="${x.n}">
-          <span class="topp-plass">${i + 1}</span>
-          <img src="${esc(x.b.bilde)}" alt="" data-luke="${x.n}">
-          <span class="topp-navn">${esc(x.b.navn)}<small>Luke ${x.n} · ${esc(x.b.bryggeri)}</small></span>
-          <span class="stolpe"><span style="width:${(x.st.total / 36) * 100}%"></span></span>
-          <span class="topp-poeng">${fmt(x.st.total)}</span>
-          <span class="topp-antall">${x.st.antall} ${x.st.antall === 1 ? 'rating' : 'ratinger'}</span>
-        </button></li>`).join('');
-      const smak = smakerListe.slice(0, 12).map((s, i) => `<li><span>${i === 0 ? '🎅 ' : ''}${esc(s.navn)}</span><b>${s.antall} ${s.antall === 1 ? 'brus' : 'bruser'}</b></li>`).join('');
-      innhold = `<div class="pall">${pall}</div>
-        <div class="topp-kolonner"><ol class="topp-liste">${liste}</ol>
-        <aside class="smakere"><h3>Flittigste smakere</h3><ol>${smak}</ol></aside></div>`;
-    }
+    }).join('');
+  }
 
+  function vinnereHtml(aktiv, smaker) {
+    const rader = KATEGORIER.map((k) => {
+      const v = rangerBruser(k.key, smaker)[0];
+      return `<li><button type="button" class="vinner${k.key === aktiv ? ' aktiv' : ''}" data-kriterium="${k.key}">
+          <span class="vinner-kat">${k.ikon} ${k.navn}</span>
+          <span class="vinner-navn">${v ? esc(v.b.navn) : '–'}</span>
+          <b>${v ? (smaker ? v.score : fmt(v.score)) : ''}</b>
+        </button></li>`;
+    }).join('');
+    return `<aside class="sidekort"><h3>${smaker ? 'Favoritt per kategori' : 'Kategorivinnere'}</h3><ol class="vinnere">${rader}</ol></aside>`;
+  }
+
+  function topplisteHtml(krit, smaker) {
+    const rangert = rangerBruser(krit.key, smaker);
+    if (!rangert.length) return `<div class="tom-tilstand"><span class="stor">🏆</span>Ingen ratinger ennå – åpne en luke og sett i gang!</div>`;
+    // Én persons terningkast er hele tall. Snitt vises med én desimal.
+    const poeng = smaker ? String : fmt;
+    const liste = rangert.map((x, i) => `<li><button class="topp-rad" type="button" data-vis-luke="${x.n}">
+        <span class="topp-plass">${i + 1}</span>
+        <img src="${esc(x.b.bilde)}" alt="" data-luke="${x.n}">
+        <span class="topp-navn">${esc(x.b.navn)}<small>Luke ${x.n} · ${esc(x.b.bryggeri)}</small>${x.kommentar ? `<small class="topp-kommentar">💬 «${esc(x.kommentar)}»</small>` : ''}</span>
+        <span class="stolpe"><span style="width:${(x.score / krit.maks) * 100}%"></span></span>
+        <span class="topp-poeng">${poeng(x.score)}</span>
+        ${smaker
+          ? `<span class="topp-antall" title="Snitt for alle smakere">alle: ${fmt(x.alle)}</span>`
+          : `<span class="topp-antall">${antallTekst(x.antall, 'rating', 'ratinger')}</span>`}
+      </button></li>`).join('');
+    return `<div class="pall">${pallHtml(rangert, poeng)}</div>
+      <div class="topp-kolonner"><ol class="topp-liste">${liste}</ol>${vinnereHtml(krit.key, smaker)}</div>`;
+  }
+
+  // Viser to navn, og antallet resten: «Anna, Per +3»
+  function navneliste(liste) {
+    const navn = liste.map((s) => s.navn);
+    return navn.length <= 2 ? navn.join(' og ') : `${navn.slice(0, 2).join(', ')} +${navn.length - 2}`;
+  }
+
+  function smakereHtml(smaker) {
+    const liste = smakerListe();
+    if (!liste.length) return `<div class="tom-tilstand"><span class="stor">👥</span>Ingen har ratet noe ennå.</div>`;
+    const flest = liste.filter((s) => s.antall === liste[0].antall);
+    const utmerkelser = [{ ikon: '🎅', tittel: 'Flittigst', navn: navneliste(flest), tekst: `${antallTekst(liste[0].antall, 'brus', 'bruser')} ratet` }];
+    // Rausest og strengest regnes blant dem som har ratet minst tre bruser (eller like mange som den flittigste)
+    const kandidater = liste.filter((s) => s.antall >= Math.min(3, liste[0].antall)).sort((a, b) => b.snitt - a.snitt);
+    if (kandidater.length > 1) {
+      const raus = kandidater[0];
+      const streng = kandidater[kandidater.length - 1];
+      utmerkelser.push(
+        { ikon: '🎁', tittel: 'Rausest', navn: raus.navn, tekst: `gir i snitt ${fmt(raus.snitt)} av 36` },
+        { ikon: '🪨', tittel: 'Strengest', navn: streng.navn, tekst: `gir i snitt ${fmt(streng.snitt)} av 36` },
+      );
+    }
+    const meg = data.navnNokkel(mittNavn);
+    const rader = liste.map((s) => {
+      const klasser = [s.nokkel === meg ? 'meg' : '', s.nokkel === smaker ? 'valgt' : ''].filter(Boolean).join(' ');
+      return `<tr class="${klasser}">
+        <td><button class="smaker-lenke" type="button" data-smaker="${esc(s.nokkel)}" title="Vis topplisten til ${esc(s.navn)}">${esc(s.navn)}</button>${s.nokkel === meg ? '<span class="meg-merke">deg</span>' : ''}</td>
+        <td>${s.antall}</td>
+        ${KATEGORIER.map((k) => `<td><span class="prikk bred s${Math.round(s.kat[k.key])}">${fmt(s.kat[k.key])}</span></td>`).join('')}
+        <td>${fmt(s.snitt)}</td>
+      </tr>`;
+    }).join('');
+    return `<div class="utmerkelser">${utmerkelser.map((u) => `<div class="utmerkelse">
+        <span class="utmerkelse-ikon" aria-hidden="true">${u.ikon}</span>
+        <span class="utmerkelse-tekst"><small>${u.tittel}</small><strong title="${esc(u.navn)}">${esc(u.navn)}</strong>${esc(u.tekst)}</span>
+      </div>`).join('')}</div>
+      <table class="rating-tabell smaker-tabell">
+        <thead><tr><th>Smaker</th><th class="liten" title="Antall bruser ratet">Bruser</th>${KATEGORIER.map((k) => `<th title="Snitt gitt for ${k.navn.toLowerCase()}">${k.ikon}</th>`).join('')}<th title="Snitt totalscore gitt">Snitt</th></tr></thead>
+        <tbody>${rader}</tbody>
+      </table>`;
+  }
+
+  function ingressFor(krit, smaker) {
+    if (krit.key === 'smakere') return 'Alle som har ratet, med snittet de gir per kategori. Trykk på et navn for å se topplisten til den personen.';
+    const navn = smaker ? (smakerListe().find((s) => s.nokkel === smaker) || {}).navn : '';
+    if (krit.key === 'total') {
+      return navn ? `Topplisten til ${navn}, etter totalscore (6–36)` : 'Rangert etter gjennomsnittlig totalscore (6–36)';
+    }
+    const kat = krit.navn.toLowerCase();
+    return navn
+      ? `Topplisten til ${navn}, etter terningkast for ${kat} (1–6). Likt kast avgjøres av totalscoren.`
+      : `Rangert etter gjennomsnittlig terningkast for ${kat} (1–6). Likt snitt avgjøres av sammenlagtscoren.`;
+  }
+
+  function aapneStatistikk() {
+    aktivLuke = null;
+    const smakere = smakerListe();
+    if (!smakere.some((s) => s.nokkel === valgtSmaker)) valgtSmaker = '';
+    const meg = data.navnNokkel(mittNavn);
+    const valg = smakere.slice().sort((a, b) => a.navn.localeCompare(b.navn, 'nb'))
+      .map((s) => `<option value="${esc(s.nokkel)}">${esc(s.navn)}${s.nokkel === meg ? ' (deg)' : ''} · ${antallTekst(s.antall, 'brus', 'bruser')}</option>`)
+      .join('');
     aapneModal(`<div class="modal-kort topp-modal" role="dialog" aria-modal="true" aria-labelledby="topp-tittel">
       <button class="lukk" type="button" aria-label="Lukk">×</button>
-      <h2 id="topp-tittel">🏆 Toppliste</h2>
-      <p class="ingress">Rangert etter gjennomsnittlig totalscore (6–36)</p>
-      ${innhold}
+      <header class="stat-hode">
+        <h2 id="topp-tittel">🏆 Statistikk</h2>
+        <label class="smaker-velger"><span>Toppliste for</span>
+          <select class="felt"><option value="">Alle smakere</option>${valg}</select>
+        </label>
+      </header>
+      <p class="ingress"></p>
+      <div class="faner stat-faner" role="tablist">${KRITERIER.map((k) => `<button class="fane" type="button" role="tab" data-kriterium="${k.key}">${k.ikon} ${k.navn}</button>`).join('')}</div>
+      <div class="stat-innhold" role="tabpanel"></div>
     </div>`);
-    $('.topp-modal', modal).addEventListener('click', (e) => {
+    const kort = $('.topp-modal', modal);
+    const velger = $('.smaker-velger select', kort);
+    velger.value = valgtSmaker;
+    visStatistikk(kort);
+    velger.addEventListener('change', () => {
+      valgtSmaker = velger.value;
+      // Velger man en person fra Smakerne-fanen, går vi rett til topplisten deres
+      visStatistikk(kort, valgtKriterium === 'smakere' && valgtSmaker ? 'total' : valgtKriterium);
+    });
+    kort.addEventListener('click', (e) => {
+      const krit = e.target.closest('[data-kriterium]');
+      if (krit) { visStatistikk(kort, krit.dataset.kriterium); return; }
+      const person = e.target.closest('[data-smaker]');
+      if (person) {
+        valgtSmaker = person.dataset.smaker;
+        velger.value = valgtSmaker;
+        visStatistikk(kort, 'total');
+        return;
+      }
       const knapp = e.target.closest('[data-vis-luke]');
       if (!knapp) return;
       const n = +knapp.dataset.visLuke;
       if (!apnet.has(n) && erApen(n)) { apnet.add(n); lagret.sett('jb-apnet', [...apnet]); oppdaterLuker(); }
       aapneBrus(n);
     });
+  }
+
+  function visStatistikk(kort, key = valgtKriterium) {
+    const krit = KRITERIER.find((k) => k.key === key) || KRITERIER[0];
+    valgtKriterium = krit.key;
+    for (const f of $$('.stat-faner .fane', kort)) f.setAttribute('aria-selected', String(f.dataset.kriterium === krit.key));
+    $('.ingress', kort).textContent = ingressFor(krit, valgtSmaker);
+    const innhold = $('.stat-innhold', kort);
+    innhold.innerHTML = krit.key === 'smakere' ? smakereHtml(valgtSmaker) : topplisteHtml(krit, valgtSmaker);
+    innhold.scrollTop = 0;
   }
 
   // ---------- Data ----------
@@ -769,7 +911,7 @@
     hentData(false);
     setInterval(() => { if (!document.hidden) hentData(true); }, 45000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { hentData(true); oppdaterLuker(); } });
-    $('#knapp-toppliste').addEventListener('click', aapneToppliste);
+    $('#knapp-statistikk').addEventListener('click', aapneStatistikk);
     const snoKnapp = $('#knapp-sno');
     snoKnapp.setAttribute('aria-pressed', String(snoPaa));
     snoKnapp.addEventListener('click', () => {
