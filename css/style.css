@@ -381,15 +381,14 @@ button { font-family: inherit; }
 .rating-tabell td:first-child { text-align: left; border-radius: 12px 0 0 12px; padding-left: 14px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rating-tabell td:last-child { border-radius: 0 12px 12px 0; padding-right: 14px; font-family: var(--skrift-tall); font-style: italic; font-size: 21px; color: var(--rod); }
 .rating-tabell tr.meg td { background: #fff3cf; }
-/* Kommentaren henger fast under raden sin */
-.rating-tabell tr.har-kommentar td:first-child { border-bottom-left-radius: 0; }
-.rating-tabell tr.har-kommentar td:last-child { border-bottom-right-radius: 0; }
-.rating-tabell tr.kommentar-rad td {
-  text-align: left; padding: 0 14px 10px; border-radius: 0 0 12px 12px; box-shadow: 0 -6px 0 #fff;
-  font-family: var(--skrift); font-style: italic; font-weight: 600; font-size: 14.5px; color: var(--tekst-dempet);
-  white-space: normal; overflow-wrap: anywhere; max-width: none;
-}
-.rating-tabell tr.kommentar-rad.meg td { box-shadow: 0 -6px 0 #fff3cf; }
+/* Kommentarene samlet under tabellen */
+.kommentarer { margin-top: 16px; }
+.kommentarer h3 { margin: 0 0 8px; padding-left: 4px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--tekst-dempet); }
+.kommentar-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kommentar-liste li { background: #fff; border-radius: 12px; padding: 9px 14px; }
+.kommentar-liste li.meg { background: #fff3cf; }
+.kommentar-navn { display: block; font-size: 14px; font-weight: 800; }
+.kommentar-tekst { display: block; font-style: italic; font-weight: 600; font-size: 14.5px; color: var(--tekst-dempet); overflow-wrap: anywhere; }
 .meg-merke { font-size: 11px; font-weight: 800; color: #fff; background: var(--gronn); padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; }
 .prikk { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; }
 .s1 { background: #f9d3cd; color: #8e1b12; }

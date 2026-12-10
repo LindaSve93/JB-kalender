@@ -472,16 +472,23 @@
       return `<div class="tom-tilstand"><span class="stor">🥤</span>Ingen har ratet denne julebrusen ennå.<br><button class="knapp knapp-rod" type="button" data-gaa-til="rate">Gi den første ratingen</button></div>`;
     }
     const meg = data.navnNokkel(mittNavn);
-    return `<table class="rating-tabell">
+    const erMeg = (r) => !!meg && data.navnNokkel(r.navn) === meg;
+    const megMerke = '<span class="meg-merke">deg</span>';
+    const tabell = `<table class="rating-tabell">
       <thead><tr><th>Navn</th>${KATEGORIER.map((k) => `<th title="${k.navn}">${k.ikon}</th>`).join('')}<th>Sum</th></tr></thead>
-      <tbody>${liste.map((r) => {
-        const erMeg = meg && data.navnNokkel(r.navn) === meg;
-        const kommentar = data.normKommentar(r.kommentar);
-        const klasser = [erMeg ? 'meg' : '', kommentar ? 'har-kommentar' : ''].filter(Boolean).join(' ');
-        return `<tr class="${klasser}"><td title="${esc(r.navn)}">${esc(r.navn)}${erMeg ? '<span class="meg-merke">deg</span>' : ''}</td>${KATEGORIER.map((k) => `<td><span class="prikk s${r[k.key]}">${r[k.key]}</span></td>`).join('')}<td>${r.total}</td></tr>`
-          + (kommentar ? `<tr class="kommentar-rad${erMeg ? ' meg' : ''}"><td colspan="${KATEGORIER.length + 2}">💬 «${esc(kommentar)}»</td></tr>` : '');
-      }).join('')}</tbody>
+      <tbody>${liste.map((r) => `<tr class="${erMeg(r) ? 'meg' : ''}"><td title="${esc(r.navn)}">${esc(r.navn)}${erMeg(r) ? megMerke : ''}</td>${KATEGORIER.map((k) => `<td><span class="prikk s${r[k.key]}">${r[k.key]}</span></td>`).join('')}<td>${r.total}</td></tr>`).join('')}</tbody>
     </table>`;
+    // Kommentarene samlet for seg under tabellen, i samme rekkefølge
+    const medKommentar = liste.filter((r) => data.normKommentar(r.kommentar));
+    if (!medKommentar.length) return tabell;
+    return `${tabell}
+      <section class="kommentarer">
+        <h3>💬 Kommentarer</h3>
+        <ul class="kommentar-liste">${medKommentar.map((r) => `<li class="${erMeg(r) ? 'meg' : ''}">
+          <span class="kommentar-navn">${esc(r.navn)}${erMeg(r) ? megMerke : ''}</span>
+          <span class="kommentar-tekst">«${esc(data.normKommentar(r.kommentar))}»</span>
+        </li>`).join('')}</ul>
+      </section>`;
   }
 
   function skjemaHtml() {
