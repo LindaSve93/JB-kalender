@@ -355,6 +355,7 @@
           el.setAttribute('aria-label', `Luke ${n}: helgevits`);
         } else {
           el.title = tilgjengelig ? `Åpne luke ${n}` : `Luke ${n} åpner ${n}. desember`;
+          el.setAttribute('aria-label', `Luke ${n}`);
         }
         continue;
       }
@@ -368,6 +369,7 @@
         el.setAttribute('aria-label', `Luke ${n}: ${b.navn}`);
       } else {
         el.title = tilgjengelig ? `Åpne luke ${n}` : `Luke ${n} åpner ${n}. desember`;
+        el.setAttribute('aria-label', `Luke ${n}`);
       }
     }
     oppdaterStatistikk();
@@ -399,6 +401,15 @@
     }
     aapneBrus(n);
   }
+
+  // Lukker en åpnet luke igjen, så den kan åpnes på nytt (med feiring) senere
+  function lukkLuke(n) {
+    apnet.delete(n);
+    lagret.sett('jb-apnet', [...apnet]);
+    lukkModal();
+    oppdaterLuker();
+  }
+  const lukkLukeKnapp = (n) => `<button class="lukk-luke" type="button" data-lukk-luke="${n}">🚪 Lukk luka igjen</button>`;
 
   // Julelys langs toppen av kalenderen
   function lagLys() {
@@ -442,6 +453,8 @@
   }
   modal.addEventListener('click', (e) => {
     if (e.target === modal || e.target.closest('.lukk')) lukkModal();
+    const lukkKnapp = e.target.closest('[data-lukk-luke]');
+    if (lukkKnapp) lukkLuke(+lukkKnapp.dataset.lukkLuke);
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') lukkModal(); });
 
@@ -530,6 +543,7 @@
       <p class="vits-boble">${esc(v.sporsmal)}</p>
       <button class="knapp knapp-gull vits-knapp" type="button">Vis svaret 🥁</button>
       <p class="vits-svar" aria-live="polite"></p>
+      ${lukkLukeKnapp(n)}
     </div>`);
     const kort = $('.vits-modal', modal);
     const knapp = $('.vits-knapp', kort);
@@ -555,7 +569,7 @@
     aapneModal(`<div class="modal-kort brus-modal" role="dialog" aria-modal="true" aria-labelledby="brus-tittel">
       <button class="lukk" type="button" aria-label="Lukk">×</button>
       <section class="brus-venstre">
-        <span class="luke-baand">Luke ${n}</span>
+        <div class="luke-topp"><span class="luke-baand">Luke ${n}</span>${lukkLukeKnapp(n)}</div>
         <div class="brus-bilde-ramme"><img class="brus-bilde" src="${esc(b.bilde)}" alt="${esc(b.navn)}" data-luke="${n}"></div>
         <h2 class="brus-navn" id="brus-tittel">${esc(b.navn)}</h2>
         <p class="brus-bryggeri">${esc(b.bryggeri)}</p>

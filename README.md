@@ -7,7 +7,7 @@ kommentar på én linje (maks 100 tegn).
 
 - Passord for å komme inn: `jblover`
 - Én luke åpner per dag fra 1. desember. Tidligere luker forblir åpne. Med `alleLukerApne: true` i `js/config.js`
-  kan alle lukene åpnes med en gang.
+  kan alle lukene åpnes med en gang. En åpnet luke kan lukkes igjen med knappen «Lukk luka igjen».
 - Alle kan rate, men må skrive navnet sitt. Hvert navn kan gi én rating per brus, og kan oppdatere den.
 - Hver brus viser snitt per kategori og alle enkeltratinger med kommentarer. Statistikksiden har topplister sammenlagt og for hver
   kategori, enten for alle smakere eller for én person, og viser hvem som er flittigst, rausest og strengest.
