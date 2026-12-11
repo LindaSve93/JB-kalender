@@ -6,7 +6,8 @@ en julevits i stedet, med mindre det ligger et bilde for luken. Hver brus kan ra
 kommentar på én linje (maks 100 tegn).
 
 - Passord for å komme inn: `jblover`
-- Én luke åpner per dag fra 1. desember. Tidligere luker forblir åpne.
+- Én luke åpner per dag fra 1. desember. Tidligere luker forblir åpne. Med `alleLukerApne: true` i `js/config.js`
+  kan alle lukene åpnes med en gang.
 - Alle kan rate, men må skrive navnet sitt. Hvert navn kan gi én rating per brus, og kan oppdatere den.
 - Hver brus viser snitt per kategori og alle enkeltratinger med kommentarer. Statistikksiden har topplister sammenlagt og for hver
   kategori, enten for alle smakere eller for én person, og viser hvem som er flittigst, rausest og strengest.

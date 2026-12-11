@@ -95,6 +95,7 @@
     return new Date();
   }
   function erApen(n) {
+    if (cfg.alleLukerApne) return true;
     const d = idag();
     if (d.getFullYear() > cfg.aar) return true;
     if (d.getFullYear() < cfg.aar || d.getMonth() < 11) return false;
