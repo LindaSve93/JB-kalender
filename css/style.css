@@ -206,6 +206,7 @@ button { font-family: inherit; }
 .dor-front, .dor-bak {
   position: absolute; inset: 0; display: block; border-radius: 7px;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transition: opacity .25s, visibility 0s;
 }
 .dor-front {
   background-image: var(--scene); background-repeat: no-repeat;
@@ -239,7 +240,13 @@ button { font-family: inherit; }
 
 .luke.tilgjengelig:not(.apen):hover .dor { transform: rotateY(-16deg); }
 .luke.apen { z-index: 2; }
-.luke.apen .dor { transform: rotateY(-97deg); }
+.luke.apen .dor { transform: rotateY(-97deg); pointer-events: none; }
+/* Døra fader bort når den har svingt opp, og kommer tilbake med en gang luka lukkes.
+   Fadingen ligger på sidene, ikke på .dor: opacity på .dor ville flatet ut 3D-dreiningen. */
+.luke.apen .dor-front, .luke.apen .dor-bak {
+  opacity: 0; visibility: hidden;
+  transition: opacity .6s .9s, visibility 0s 1.5s;
+}
 .luke.apen:hover .luke-bilde { transform: scale(1.05); transition: transform .4s; }
 .luke.idag:not(.apen) .dor-front { animation: glod 2.2s ease-in-out infinite; }
 @keyframes glod {
