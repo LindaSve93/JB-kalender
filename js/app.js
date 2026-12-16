@@ -394,7 +394,7 @@
     const antall = ratinger.length;
     $('#statistikk').textContent = `${apne} av 24 luker åpne · ${antall} ${antall === 1 ? 'rating' : 'ratinger'}`;
     const vitser = HELGEDAGER.filter(erVitsLuke).length;
-    $('#undertittel').textContent = `${cfg.aar} · ${24 - vitser} julebruser + ${BONUSLUKER.length} bonus ·${vitser} helgevitser · 6 terningkast`;
+    $('#undertittel').textContent = `${cfg.aar} · ${24 - vitser} julebruser + ${BONUSLUKER.length} bonus · 6 terningkast`;
   }
 
   function klikkLuke(n, el) {
