@@ -266,43 +266,6 @@
     toastTid = setTimeout(() => t.classList.remove('vis'), 3400);
   }
 
-  // ---------- Passord ----------
-  async function sha256(tekst) {
-    if (!(window.crypto && crypto.subtle)) return null;
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tekst));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  }
-  function settOppPort() {
-    const port = $('#port');
-    const skjema = $('#port-skjema');
-    const felt = $('#passord');
-    const feil = $('#port-feil');
-    if (lagret.hent('jb-tilgang', '') === cfg.passordHash) {
-      port.remove();
-      visKalender();
-      return;
-    }
-    setTimeout(() => felt.focus(), 50);
-    skjema.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const hash = await sha256(felt.value.trim().toLowerCase());
-      if (hash === null) { feil.textContent = 'Åpne siden via https for å logge inn.'; return; }
-      if (hash === cfg.passordHash) {
-        lagret.sett('jb-tilgang', hash);
-        feil.textContent = '';
-        port.classList.add('borte');
-        setTimeout(() => port.remove(), 700);
-        visKalender();
-        const r = skjema.getBoundingClientRect();
-        feire(r.left + r.width / 2, r.top + r.height / 2);
-      } else {
-        feil.textContent = 'Feil passord – nissen rister på hodet 🎅';
-        skjema.classList.remove('rist'); void skjema.offsetWidth; skjema.classList.add('rist');
-        felt.select();
-      }
-    });
-  }
-
   // ---------- Kalender ----------
   function byggLuker() {
     const beholder = $('#luker');
@@ -990,5 +953,5 @@
 
   document.documentElement.style.setProperty('--scene', `url("${scene()}")`);
   startSno();
-  settOppPort();
+  visKalender();
 })();

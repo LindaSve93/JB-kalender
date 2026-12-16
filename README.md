@@ -5,7 +5,6 @@ en julevits i stedet, med mindre det ligger et bilde for luken. Hver brus kan ra
 **smak, lukt, farge, sprudle, etikett og julestemning**, til sammen 6–36 poeng. Man kan også legge ved en valgfri
 kommentar på én linje (maks 100 tegn).
 
-- Passord for å komme inn: `jblover`
 - Én luke åpner per dag fra 1. desember. Tidligere luker forblir åpne. Med `alleLukerApne: true` i `js/config.js`
   kan alle lukene åpnes med en gang. En åpnet luke kan lukkes igjen med knappen «Lukk luka igjen».
 - Alle kan rate, men må skrive navnet sitt. Hvert navn kan gi én rating per brus, og kan oppdatere den.
@@ -106,18 +105,7 @@ localStorage.setItem('jb-simuler-dato', '"2026-12-24"')
 
 Fjern det igjen med `localStorage.removeItem('jb-simuler-dato')`.
 
-## Bytte passord
-
-Passordet lagres som en SHA-256-hash i `js/config.js` (små bokstaver). Lag ny hash i Terminal:
-
-```bash
-printf '%s' 'nyttpassord' | shasum -a 256
-```
-
-og lim den inn som `passordHash`.
-
-Passordet er en enkel lås for å holde nysgjerrige ute. Siden er statisk, så den som leser kildekoden kan komme rundt den.
-Det samme gjelder datolåsen på lukene.
+Siden er statisk, så den som leser kildekoden kan komme rundt datolåsen på lukene.
 
 ## Filer
 
@@ -125,7 +113,7 @@ Det samme gjelder datolåsen på lukene.
 | --- | --- |
 | `index.html` | Sidens struktur |
 | `css/style.css` | Utseende og animasjoner |
-| `js/config.js` | År, Supabase-nøkler og passord-hash |
+| `js/config.js` | År og Supabase-nøkler |
 | `js/bruser.js` | Navn, bryggeri og bilde for hver luke |
 | `js/vitser.js` | Vitsene for lukene som faller på helg |
 | `js/scene.js` | Vinterscenen bak lukene, plassholder-flasker og vitsebildet |

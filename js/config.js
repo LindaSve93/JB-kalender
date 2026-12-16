@@ -17,7 +17,4 @@ window.JB_CONFIG = {
   // La begge stå tomme for demo-modus: da lagres ratinger bare i din egen nettleser.
   supabaseUrl: "https://sexhteyfnxuxfzllryuw.supabase.co",
   supabaseKey: "sb_publishable_PFhMFZWCYFF0V-j9X_433A_YlWuArHa",
-
-  // SHA-256 av passordet ("jblover"). Se README for hvordan du bytter passord.
-  passordHash: "9b7a5cda1826c4333771f1f3ba56fc4c37f49c5afe6bfbcefebb15f7940b2fec",
 };
