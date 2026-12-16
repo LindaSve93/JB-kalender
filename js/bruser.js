@@ -41,6 +41,7 @@ window.JB_BRUSER = {
   23: { navn: "", bryggeri: "", bilde: null },
   24: { navn: "", bryggeri: "", bilde: null },
 
-  // Bonusluka øverst ved knappene. Bildet hentes fra bilder/bonus.png (eller .jpg/.jpeg/.webp/.avif).
-  25: { navn: "", bryggeri: "", bilde: null },
+  // Bonuslukene øverst ved knappene (.jpg/.jpeg/.png/.webp/.avif fungerer):
+  25: { navn: "", bryggeri: "", bilde: null }, // bonus 1 – bildet hentes fra bilder/bonus.png
+  26: { navn: "", bryggeri: "", bilde: null }, // bonus 2 – bildet hentes fra bilder/bonus2.png
 };

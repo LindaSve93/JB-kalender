@@ -42,15 +42,15 @@ alter table public.ratings add column if not exists kommentar text
 
 Til kolonnen finnes, skjuler siden kommentarfeltet og fungerer ellers som før.
 
-Bonusluka lagrer ratingene sine som luke 25. Har du satt opp databasen før bonusluka kom, kjør hele `oppsett.sql` på
-nytt, eller bare dette:
+Bonuslukene lagrer ratingene sine som luke 25 og 26. Har du satt opp databasen før bonuslukene kom, kjør hele
+`oppsett.sql` på nytt, eller bare dette:
 
 ```sql
 alter table public.ratings drop constraint if exists ratings_luke_check;
-alter table public.ratings add constraint ratings_luke_check check (luke between 1 and 25);
+alter table public.ratings add constraint ratings_luke_check check (luke between 1 and 26);
 ```
 
-Til det er gjort, kan bonusbrusen åpnes, men ikke rates.
+Til det er gjort, kan bonusbrusene åpnes, men ikke rates.
 
 ## 2. Legg inn brusene
 
@@ -64,11 +64,13 @@ Til det er gjort, kan bonusbrusen åpnes, men ikke rates.
 
 Luker uten bilde viser en plassholder-flaske.
 
-## Bonusluke
+## Bonusluker
 
-Øverst ved knappene ligger en liten bonusluke med en ekstra julebrus. Den kan alltid åpnes, og rates og vises i
-statistikken som de andre. Legg bildet i `bilder/` med navnet `bonus` (f.eks. `bilder/bonus.png`), og fyll inn navn og
-bryggeri på linje `25` i [`js/bruser.js`](js/bruser.js).
+Øverst ved knappene ligger to små bonusluker med hver sin ekstra julebrus. De kan alltid åpnes, og rates og vises i
+statistikken som de andre. Bildene legges i `bilder/` med navnene `bonus` og `bonus2` (f.eks. `bilder/bonus.png` og
+`bilder/bonus2.webp`). Navn og bryggeri fylles inn på linje `25` og `26` i [`js/bruser.js`](js/bruser.js).
+
+For å få plass til bonuslukene skjules «x av 24 luker åpne» øverst på skjermer smalere enn 1150 px.
 
 ## Helgevitser
 
