@@ -841,7 +841,7 @@
     aapneModal(`<div class="modal-kort topp-modal" role="dialog" aria-modal="true" aria-labelledby="topp-tittel">
       <button class="lukk" type="button" aria-label="Lukk">×</button>
       <header class="stat-hode">
-        <h2 id="topp-tittel">🏆 Statistikk</h2>
+        <h2 id="topp-tittel">🏆 Resultater</h2>
         <label class="smaker-velger"><span>Toppliste for</span>
           <select class="felt"><option value="">Alle smakere</option>${valg}</select>
         </label>
