@@ -42,6 +42,16 @@ alter table public.ratings add column if not exists kommentar text
 
 Til kolonnen finnes, skjuler siden kommentarfeltet og fungerer ellers som før.
 
+Bonusluka lagrer ratingene sine som luke 25. Har du satt opp databasen før bonusluka kom, kjør hele `oppsett.sql` på
+nytt, eller bare dette:
+
+```sql
+alter table public.ratings drop constraint if exists ratings_luke_check;
+alter table public.ratings add constraint ratings_luke_check check (luke between 1 and 25);
+```
+
+Til det er gjort, kan bonusbrusen åpnes, men ikke rates.
+
 ## 2. Legg inn brusene
 
 1. Legg bildene i mappen `bilder/` og gi dem lukenummeret som navn: `1.jpg`, `2.jpg` … `24.jpg`.
@@ -53,6 +63,12 @@ Til kolonnen finnes, skjuler siden kommentarfeltet og fungerer ellers som før.
    ```
 
 Luker uten bilde viser en plassholder-flaske.
+
+## Bonusluke
+
+Øverst ved knappene ligger en liten bonusluke med en ekstra julebrus. Den kan alltid åpnes, og rates og vises i
+statistikken som de andre. Legg bildet i `bilder/` med navnet `bonus` (f.eks. `bilder/bonus.png`), og fyll inn navn og
+bryggeri på linje `25` i [`js/bruser.js`](js/bruser.js).
 
 ## Helgevitser
 

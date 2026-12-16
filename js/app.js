@@ -27,6 +27,11 @@
     [4, 10, 10, 21, 12, 18, 23, 8],
   ];
 
+  // Bonusluka øverst ved knappene: en ekstra julebrus som lagres som luke 25
+  const BONUS = 25;
+  const BRUSLUKER = [...Array.from({ length: 24 }, (_, i) => i + 1), BONUS];
+  const lukeNavn = (n) => (n === BONUS ? 'Bonus' : `Luke ${n}`);
+
   const $ = (sel, rot = document) => rot.querySelector(sel);
   const $$ = (sel, rot = document) => [...rot.querySelectorAll(sel)];
 
@@ -45,12 +50,13 @@
   const ENDELSER = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'JPG', 'JPEG', 'PNG'];
   const funnetBilde = {};
   const manglerBilde = new Set();
+  const filnavn = (n) => (n === BONUS ? 'bonus' : n); // bonusbildet heter bilder/bonus.png e.l.
   function bildeFor(n) {
     const b = BRUSER[n] || {};
     if (b.bilde) return b.bilde;
     if (funnetBilde[n]) return funnetBilde[n];
     if (manglerBilde.has(n)) return plassholder(n);
-    return `bilder/${n}.${ENDELSER[0]}`;
+    return `bilder/${filnavn(n)}.${ENDELSER[0]}`;
   }
 
   // Ser om det ligger et bilde for luken i bilder/ (prøver alle filendelsene) og husker hvor det lå.
@@ -62,17 +68,17 @@
       let i = 0;
       img.onload = () => { funnetBilde[n] = img.getAttribute('src'); ferdig(true); };
       img.onerror = () => {
-        if (++i < ENDELSER.length) img.src = `bilder/${n}.${ENDELSER[i]}`;
+        if (++i < ENDELSER.length) img.src = `bilder/${filnavn(n)}.${ENDELSER[i]}`;
         else ferdig(false);
       };
-      img.src = `bilder/${n}.${ENDELSER[0]}`;
+      img.src = `bilder/${filnavn(n)}.${ENDELSER[0]}`;
     });
   }
 
   function brus(n) {
     const b = BRUSER[n] || {};
     return {
-      navn: (b.navn || '').trim() || `Julebrus nr. ${n}`,
+      navn: (b.navn || '').trim() || (n === BONUS ? 'Bonus-brus' : `Julebrus nr. ${n}`),
       bryggeri: (b.bryggeri || '').trim() || 'Hemmelig bryggeri',
       bilde: bildeFor(n),
     };
@@ -95,7 +101,7 @@
     return new Date();
   }
   function erApen(n) {
-    if (cfg.alleLukerApne) return true;
+    if (cfg.alleLukerApne || n === BONUS) return true;
     const d = idag();
     if (d.getFullYear() > cfg.aar) return true;
     if (d.getFullYear() < cfg.aar || d.getMonth() < 11) return false;
@@ -319,7 +325,7 @@
     const inni = $('#brett-innside');
     inni.style.setProperty('--scene-w', `${inni.clientWidth}px`);
     inni.style.setProperty('--scene-h', `${inni.clientHeight}px`);
-    for (const luke of $$('.luke')) {
+    for (const luke of $$('.luke', inni)) { // ikke bonusluka, den ligger utenfor scenen
       const front = $('.dor-front', luke);
       front.style.setProperty('--px', `${-luke.offsetLeft}px`);
       front.style.setProperty('--py', `${-luke.offsetTop}px`);
@@ -363,10 +369,13 @@
       if (aapen && !img.getAttribute('src')) img.src = b.bilde;
       if (aapen) {
         const st = statistikk(n);
-        merke.textContent = st.antall ? `★ ${fmt(st.total)}` : 'Ikke ratet ennå';
+        merke.textContent = st.antall ? `★ ${fmt(st.total)}` : (n === BONUS ? 'Bonus' : 'Ikke ratet ennå');
         merke.classList.toggle('tom', !st.antall);
-        el.title = b.navn;
-        el.setAttribute('aria-label', `Luke ${n}: ${b.navn}`);
+        el.title = n === BONUS ? `Bonus: ${b.navn}` : b.navn;
+        el.setAttribute('aria-label', `${lukeNavn(n)}: ${b.navn}`);
+      } else if (n === BONUS) {
+        el.title = 'Åpne bonusluka – en ekstra julebrus!';
+        el.setAttribute('aria-label', 'Bonusluke');
       } else {
         el.title = tilgjengelig ? `Åpne luke ${n}` : `Luke ${n} åpner ${n}. desember`;
         el.setAttribute('aria-label', `Luke ${n}`);
@@ -381,7 +390,7 @@
     const antall = ratinger.length;
     $('#statistikk').textContent = `${apne} av 24 luker åpne · ${antall} ${antall === 1 ? 'rating' : 'ratinger'}`;
     const vitser = HELGEDAGER.filter(erVitsLuke).length;
-    $('#undertittel').textContent = `${cfg.aar} · ${24 - vitser} julebruser · ${vitser} helgevitser · 6 terningkast`;
+    $('#undertittel').textContent = `${cfg.aar} · ${24 - vitser} julebruser + 1 bonus · ${vitser} helgevitser · 6 terningkast`;
   }
 
   function klikkLuke(n, el) {
@@ -569,7 +578,7 @@
     aapneModal(`<div class="modal-kort brus-modal" role="dialog" aria-modal="true" aria-labelledby="brus-tittel">
       <button class="lukk" type="button" aria-label="Lukk">×</button>
       <section class="brus-venstre">
-        <div class="luke-topp"><span class="luke-baand">Luke ${n}</span>${lukkLukeKnapp(n)}</div>
+        <div class="luke-topp"><span class="luke-baand">${n === BONUS ? 'Bonus 🎁' : `Luke ${n}`}</span>${lukkLukeKnapp(n)}</div>
         <div class="brus-bilde-ramme"><img class="brus-bilde" src="${esc(b.bilde)}" alt="${esc(b.navn)}" data-luke="${n}"></div>
         <h2 class="brus-navn" id="brus-tittel">${esc(b.navn)}</h2>
         <p class="brus-bryggeri">${esc(b.bryggeri)}</p>
@@ -696,7 +705,10 @@
         hentData(true);
       } catch (err) {
         console.error(err);
-        feil.textContent = 'Oi! Klarte ikke å lagre ratingen. Sjekk nettet og prøv igjen.';
+        // Databaser satt opp før bonusluka kom godtar bare luke 1–24 (se README)
+        feil.textContent = n === BONUS && /\(400\)|check/i.test(err.message)
+          ? 'Databasen tar ikke imot bonus-ratinger ennå. Den må oppdateres (se README).'
+          : 'Oi! Klarte ikke å lagre ratingen. Sjekk nettet og prøv igjen.';
         sjekkNavn();
       }
     });
@@ -719,7 +731,7 @@
   // Likt resultat avgjøres av sammenlagtscoren, deretter antall ratinger.
   function rangerBruser(kriterium, smaker) {
     const liste = [];
-    for (let n = 1; n <= 24; n++) {
+    for (const n of BRUSLUKER) {
       if (erVitsLuke(n)) continue;
       const st = statistikk(n);
       if (!st.antall) continue;
@@ -787,7 +799,7 @@
     const liste = rangert.map((x, i) => `<li><button class="topp-rad" type="button" data-vis-luke="${x.n}">
         <span class="topp-plass">${i + 1}</span>
         <img src="${esc(x.b.bilde)}" alt="" data-luke="${x.n}">
-        <span class="topp-navn">${esc(x.b.navn)}<small>Luke ${x.n} · ${esc(x.b.bryggeri)}</small>${x.kommentar ? `<small class="topp-kommentar">💬 «${esc(x.kommentar)}»</small>` : ''}</span>
+        <span class="topp-navn">${esc(x.b.navn)}<small>${lukeNavn(x.n)} · ${esc(x.b.bryggeri)}</small>${x.kommentar ? `<small class="topp-kommentar">💬 «${esc(x.kommentar)}»</small>` : ''}</span>
         <span class="stolpe"><span style="width:${(x.score / krit.maks) * 100}%"></span></span>
         <span class="topp-poeng">${poeng(x.score)}</span>
         ${smaker
@@ -934,6 +946,8 @@
     setInterval(() => { if (!document.hidden) hentData(true); }, 45000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { hentData(true); oppdaterLuker(); } });
     $('#knapp-statistikk').addEventListener('click', aapneStatistikk);
+    const bonus = $('#bonus-luke');
+    bonus.addEventListener('click', () => klikkLuke(BONUS, bonus));
     const snoKnapp = $('#knapp-sno');
     snoKnapp.setAttribute('aria-pressed', String(snoPaa));
     snoKnapp.addEventListener('click', () => {
@@ -951,7 +965,7 @@
     const forsok = +(img.dataset.forsok || 0) + 1;
     if (!(BRUSER[n] || {}).bilde && forsok < ENDELSER.length) {
       img.dataset.forsok = forsok;
-      img.src = `bilder/${n}.${ENDELSER[forsok]}`;
+      img.src = `bilder/${filnavn(n)}.${ENDELSER[forsok]}`;
     } else {
       img.dataset.feil = '1';
       manglerBilde.add(n);

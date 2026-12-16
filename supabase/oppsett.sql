@@ -5,7 +5,8 @@
 
 create table if not exists public.ratings (
   id            bigint generated always as identity primary key,
-  luke          smallint not null check (luke between 1 and 24),
+  -- Luke 25 er bonusluka
+  luke          smallint not null check (luke between 1 and 25),
   navn          text     not null check (char_length(trim(navn)) between 1 and 40),
   -- Navnet i små bokstaver, brukes for å hindre flere ratinger fra samme navn
   navn_key      text generated always as (lower(trim(navn))) stored,
@@ -26,6 +27,10 @@ create table if not exists public.ratings (
 -- Valgfri kommentar (en oneliner) til hver rating. Trygt å kjøre også om tabellen finnes fra før.
 alter table public.ratings add column if not exists kommentar text
   check (kommentar is null or char_length(kommentar) <= 100);
+
+-- Bonusluka lagres som luke 25. Tabeller laget før den kom godtar bare 1–24, så regelen byttes ut.
+alter table public.ratings drop constraint if exists ratings_luke_check;
+alter table public.ratings add constraint ratings_luke_check check (luke between 1 and 25);
 
 -- Tilgangsregler: alle med nettsiden kan lese, legge inn og oppdatere – ikke slette.
 alter table public.ratings enable row level security;
